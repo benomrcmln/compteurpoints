@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compteur de points</title>
+<meta name="claude:search" content="Compteur de points pour jeux entre amis. On choisit le jeu et les joueurs, on ajoute, retire ou fixe des points, puis la partie est gardée dans un historique. Grandes briques de couleur pour téléphone.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Points">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#17182b;--soft:#62657a;--acc:#4b45c6;--tint:#e7e6f8;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10111a;--card:#1d1f2e;--ink:#f3f3fa;--soft:#a7aabf;--acc:#a5a0ff;--tint:#2b2a4a;--on:#14132e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10111a;--card:#1d1f2e;--ink:#f3f3fa;--soft:#a7aabf;--acc:#a5a0ff;--tint:#2b2a4a;--on:#14132e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.2rem/1.35 ui-rounded,-apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px}
+h1{font-size:2.1rem;line-height:1.15;margin:8px 0 20px}
+button,input{font:inherit;border:0;border-radius:16px;min-height:58px;padding:12px 16px;background:var(--card);color:var(--ink);touch-action:manipulation}
+input{width:100%;font-size:1.4rem}
+button{font-weight:700;cursor:pointer}
+button:disabled{opacity:.35}
+.wide{display:block;width:100%;margin-bottom:12px}
+.go{background:var(--acc);color:var(--on)}
+.alt{background:var(--tint);color:var(--acc)}
+.row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.tile,.who{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:12px;margin-bottom:12px}
+.name{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;text-align:left;padding:0;overflow-wrap:anywhere}
+.av{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff;font-weight:800}
+.pm{flex:none;width:54px;padding:0;font-size:2rem;background:var(--tint);color:var(--acc)}
+.score{flex:none;min-width:64px;padding:0;background:none;font-size:2.3rem;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
+.soft{color:var(--soft)}
+dialog{border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;top:5vh}
+dialog::backdrop{background:#0008}
+dialog input{text-align:center;font-size:2.4rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<script>
+const app=document.getElementById('app'),dlg=document.getElementById('dlg'),colors=['#c2334f','#2661c4','#0f7453','#6c40ad','#a34f00','#096a7e'];
+let S={cur:null,games:[]},draft,undo=[];
+try{const d=JSON.parse(localStorage.getItem('pts2'));if(d&&d.games)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem('pts2',JSON.stringify(S))}catch(e){}};
+function el(tag,text,cls,click){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;return e}
+function screen(title,...kids){app.replaceChildren(el('h1',title),...kids);scrollTo(0,0)}
+const uniq=a=>[...new Set(a)];
+function field(ph,ok){const r=el('div',null,'row'),i=el('input');i.placeholder=ph;i.maxLength=24;i.style.flex=3;const go=()=>{const v=i.value.trim();if(v)ok(v)};i.onkeydown=e=>{if(e.key==='Enter')go()};r.append(i,el('button','OK','',go));return r}
+function chips(list,pick){const r=el('div',null,'row');list.slice(0,12).forEach(n=>{const b=el('button',n,'',()=>pick(n));b.style.flex='0 1 auto';r.append(b)});return r}
+function confirmBtn(label,f){const b=el('button',label,'wide',()=>{if(b.dataset.sure)return f();b.dataset.sure=1;b.textContent='Toucher encore pour confirmer'});return b}
+
+function home(){
+ screen('Compteur de points',
+  ...(S.cur?[el('button','Reprendre : '+S.cur.game,'wide go',play)]:[]),
+  el('button','Nouvelle partie','wide'+(S.cur?'':' go'),()=>{if(S.cur)finish();draft={game:'',players:[],low:false};stepGame()}),
+  el('button','Historique ('+S.games.length+')','wide',history),
+  ...(S.cur?[el('p','Une nouvelle partie range la partie en cours dans l’historique.','soft')]:[]))
+}
+function stepGame(){
+ const pick=n=>{draft.game=n;const last=S.games.find(g=>g.game===n);if(last)draft.low=last.low;stepPlayers()};
+ screen('Quel jeu ?',field('Nom du jeu',pick),chips(uniq(S.games.map(g=>g.game)),pick),el('button','Retour','wide',home))
+}
+const avatar=(n,i)=>{const a=el('span',n[0].toUpperCase(),'av');a.style.setProperty('--c',colors[i%6]);return a};
+function stepPlayers(more){
+ const n=draft.players.length;
+ const add=v=>{if(!draft.players.includes(v))draft.players.push(v);stepPlayers()};
+ const list=draft.players.map((p,i)=>{const r=el('div',null,'who'),t=el('div',null,'name');t.append(avatar(p,i),el('span',p));r.append(t,el('button','✕','pm',()=>{draft.players.splice(i,1);stepPlayers()}));return r});
+ const back=el('button','Retour','wide',more?()=>stepPlayers():stepGame);
+ if(!n||more){
+  const known=uniq(S.games.flatMap(g=>g.players.map(p=>p.name))).filter(v=>!draft.players.includes(v));
+  const f=field('Prénom',add);f.lastChild.textContent='Ajouter';f.lastChild.className='go';
+  screen(n?'Joueur '+(n+1):'Qui joue ?',el('p','Écris le prénom du joueur.','soft'),f,chips(known,add),back);
+  f.firstChild.focus();return}
+ const low=el('button',draft.low?'Le plus petit score gagne':'Le plus grand score gagne','wide',()=>{draft.low=!draft.low;stepPlayers()});
+ screen(n>1?n+' joueurs':'1 joueur',...list,el('button','+ Ajouter un autre joueur','wide alt',()=>stepPlayers(true)),low,
+  el('button','Démarrer la partie','wide go',()=>{S.cur={...draft,date:Date.now(),players:draft.players.map(name=>({name,score:0}))};undo=[];save();play()}),back)
+}
+function play(){
+ const g=S.cur;
+ const bump=(p,v)=>{undo.push([g.players.indexOf(p),p.score]);p.score+=v;save();play()};
+ const tiles=g.players.map((p,i)=>{const t=el('div',null,'tile'),name=el('button',null,'name',()=>edit(p));name.append(avatar(p.name,i),el('span',p.name));
+  const m=el('button','−','pm',()=>bump(p,-1)),pl=el('button','+','pm',()=>bump(p,1));m.setAttribute('aria-label','Retirer 1 à '+p.name);pl.setAttribute('aria-label','Ajouter 1 à '+p.name);
+  t.append(name,m,el('button',p.score,'score',()=>edit(p)),pl);return t});
+ const back=el('button','Annuler','',()=>{const u=undo.pop();g.players[u[0]].score=u[1];save();play()});back.disabled=!undo.length;
+ const r=el('div',null,'row');r.append(back,el('button','Accueil','',home));
+ const y=scrollY;
+ screen(g.game,el('p','Touche un prénom ou un score pour saisir un nombre.','soft'),...tiles,r,confirmBtn('Terminer la partie',()=>{finish();history()}));
+ scrollTo(0,y)
+}
+function edit(p){
+ const i=el('input');i.type='text';i.inputMode='numeric';i.placeholder='0';i.className='wide';
+ const apply=mode=>{const v=Number(i.value.replace('−','-').trim());if(i.value.trim()===''||!Number.isFinite(v)){i.focus();return}
+  undo.push([S.cur.players.indexOf(p),p.score]);p.score=mode==='set'?v:p.score+mode*v;save();dlg.close();play()};
+ const r=el('div',null,'row');r.append(el('button','− Retirer','go',()=>apply(-1)),el('button','+ Ajouter','go',()=>apply(1)));
+ dlg.replaceChildren(el('h1',p.name+' : '+p.score),i,el('p'),r,
+  el('button','Définir ce score exact','wide',()=>apply('set')),
+  el('button','Fermer','wide',()=>dlg.close()));
+ dlg.showModal();i.focus()
+}
+function finish(){S.games.unshift(S.cur);S.cur=null;undo=[];save()}
+function history(){
+ const cards=S.games.map((g,n)=>{const c=el('div',null,'card'),rank=[...g.players].sort((a,b)=>g.low?a.score-b.score:b.score-a.score);
+  c.append(el('b',g.game),el('div',new Date(g.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),'soft'));
+  rank.forEach(p=>c.append(el('div',(p.score===rank[0].score?'👑 ':'')+p.name+' : '+p.score)));
+  c.append(confirmBtn('Supprimer',()=>{S.games.splice(n,1);save();history()}));return c});
+ screen('Historique',...(cards.length?cards:[el('p','Aucune partie terminée pour le moment.','soft')]),el('button','Retour à l’accueil','wide go',home))
+}
+home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
