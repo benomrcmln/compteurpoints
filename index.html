@@ -4,45 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Compteur de points</title>
-<meta name="claude:search" content="Compteur de points pour jeux entre amis. On choisit le jeu et les joueurs, on ajoute, retire ou fixe des points, puis la partie est gardée dans un historique. Grandes briques de couleur pour téléphone.">
+<meta name="claude:search" content="Compteur de points pour jeux entre amis. On choisit le jeu et les joueurs, on ajoute, retire ou fixe des points, puis la partie est gardée dans un historique. Cartes en dégradé et petites formes à visage, pensé pour téléphone.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Points">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--ink:#17182b;--soft:#62657a;--acc:#4b45c6;--tint:#e7e6f8;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10111a;--card:#1d1f2e;--ink:#f3f3fa;--soft:#a7aabf;--acc:#a5a0ff;--tint:#2b2a4a;--on:#14132e;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10111a;--card:#1d1f2e;--ink:#f3f3fa;--soft:#a7aabf;--acc:#a5a0ff;--tint:#2b2a4a;--on:#14132e;color-scheme:dark}
+:root{--bg:#fff;--card:#f4f4f6;--ink:#141318;--soft:#66646f;--acc:#7733c4;--tint:#f0e6fb;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.2rem/1.35 ui-rounded,-apple-system,system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:20px 16px}
-h1{font-size:2.1rem;line-height:1.15;margin:8px 0 20px}
-button,input{font:inherit;border:0;border-radius:16px;min-height:58px;padding:12px 16px;background:var(--card);color:var(--ink);touch-action:manipulation}
-input{width:100%;font-size:1.4rem}
-button{font-weight:700;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.35 Inter,-apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:24px 18px}
+h1{font-size:2.1rem;line-height:1.1;letter-spacing:-.03em;margin:8px 0 22px}
+button,input{font:inherit;border:0;border-radius:12px;min-height:58px;padding:12px 16px;background:var(--card);color:var(--ink);touch-action:manipulation}
+input{width:100%;font-size:1.3rem}
+button{font-weight:600;cursor:pointer}
 button:disabled{opacity:.35}
 .wide{display:block;width:100%;margin-bottom:12px}
 .go{background:var(--acc);color:var(--on)}
 .alt{background:var(--tint);color:var(--acc)}
 .row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .row>*{flex:1;min-width:0}
-.tile,.who{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:12px;margin-bottom:12px}
-.name{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;text-align:left;padding:0;overflow-wrap:anywhere}
-.av{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff;font-weight:800}
-.pm{flex:none;width:54px;padding:0;font-size:2rem;background:var(--tint);color:var(--acc)}
-.score{flex:none;min-width:64px;padding:0;background:none;font-size:2.3rem;font-variant-numeric:tabular-nums}
-.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
+.tile,.who{display:flex;align-items:center;gap:8px;border-radius:18px;padding:14px 12px;margin-bottom:12px;color:#141318;background:linear-gradient(105deg,var(--c),color-mix(in srgb,var(--c) 82%,#000))}
+.name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;color:inherit;text-align:left;padding:0;overflow-wrap:anywhere}
+.av{flex:none;width:48px;height:48px}
+.av svg{display:block;width:100%;height:100%}
+.tile .av,.who .av{background:#fff9;border-radius:50%;padding:4px}
+.pm{flex:none;width:50px;min-height:50px;border-radius:50%;padding:0;font-size:1.8rem;background:#ffffffc7;color:#141318}
+.score{flex:none;min-width:58px;padding:0;background:none;color:inherit;font-size:2.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
 .soft{color:var(--soft)}
-dialog{border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;top:5vh}
+.hero{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px;margin:12px 0 28px}
+.hero .av{width:92px;height:92px}
+.hero .av:nth-child(even){transform:rotate(-12deg) translateY(-18px)}
+dialog{border:0;border-radius:28px 28px 0 0;background:var(--bg);color:var(--ink);width:100%;max-width:520px;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;top:5vh}
 dialog::backdrop{background:#0008}
 dialog input{text-align:center;font-size:2.4rem}
+html{background:#fff}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20390%20844%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cpath%20fill%3D%22%23f8c6da%22%20d%3D%22M-40%20-20C40%20-50%20120%20-5%20105%2055S60%2080%2035%20125-60%20160-70%2090Z%22/%3E%3Cpath%20fill%3D%22%23bccbea%22%20d%3D%22M330%20130c45-35%20100%200%2090%2055s20%2085-30%20100-55-30-80-55-15-70%2020-100Z%22/%3E%3Cpath%20fill%3D%22%23bdeae6%22%20d%3D%22M-30%20560c40-40%2075-10%2070%2030s40%2070%200%20100-85%2015-90-30%2015-65%2020-100Z%22/%3E%3Cpath%20fill%3D%22%23fde0a8%22%20d%3D%22M270%20780c30-55%2080-20%20120-40s60%2050%2040%20100-90%2050-140%2035-45-50-20-95Z%22/%3E%3Cg%20fill%3D%22%23f9a620%22%3E%3Cpath%20d%3D%22M330%2045l5%2014%2014%205-14%205-5%2014-5-14-14-5%2014-5Z%22/%3E%3Cpath%20d%3D%22M45%20300l3%209%209%203-9%203-3%209-3-9-9-3%209-3Z%22/%3E%3C/g%3E%3Cg%20fill%3D%22%23b990e8%22%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22520%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2295%22%20cy%3D%22805%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22220%22%20r%3D%225%22/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+h1{color:#2b1a47}
+.card,main>button.wide:not(.go):not(.alt),.row>button:not(.go),.row>input,dialog input{background:#fffffff0;box-shadow:0 0 0 1.5px #e9e2f4}
+dialog{background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20390%20844%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cpath%20fill%3D%22%23fbdde9%22%20d%3D%22M-40%20-20C40%20-50%20120%20-5%20105%2055S60%2080%2035%20125-60%20160-70%2090Z%22/%3E%3C/svg%3E") top left/100% auto no-repeat}
+dialog::backdrop{background:#3b206655}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
 <script>
-const app=document.getElementById('app'),dlg=document.getElementById('dlg'),colors=['#c2334f','#2661c4','#0f7453','#6c40ad','#a34f00','#096a7e'];
+const app=document.getElementById('app'),dlg=document.getElementById('dlg'),colors=['#f28ab2','#f9a620','#35c6c0','#7390d0','#f27352','#b990e8'];
 let S={cur:null,games:[]},draft,undo=[];
 try{const d=JSON.parse(localStorage.getItem('pts2'));if(d&&d.games)S=d}catch(e){}
 const save=()=>{try{localStorage.setItem('pts2',JSON.stringify(S))}catch(e){}};
@@ -53,8 +61,12 @@ function field(ph,ok){const r=el('div',null,'row'),i=el('input');i.placeholder=p
 function chips(list,pick){const r=el('div',null,'row');list.slice(0,12).forEach(n=>{const b=el('button',n,'',()=>pick(n));b.style.flex='0 1 auto';r.append(b)});return r}
 function confirmBtn(label,f){const b=el('button',label,'wide',()=>{if(b.dataset.sure)return f();b.dataset.sure=1;b.textContent='Toucher encore pour confirmer'});return b}
 
+const shapes=['<circle cx="30" cy="12" r="14"/><circle cx="30" cy="48" r="14"/><circle cx="12" cy="30" r="14"/><circle cx="48" cy="30" r="14"/><circle cx="30" cy="30" r="18"/>','<rect x="5" y="5" width="50" height="50" rx="13"/>','<rect x="11" y="11" width="38" height="38" rx="9" transform="rotate(45 30 30)"/>','<path d="M30 3 56 23 47 55H13L4 23Z" stroke-linejoin="round"/>','<circle cx="30" cy="30" r="27"/>','<path d="M6 55V30a24 24 0 0 1 48 0v25Z"/>'];
+function avatar(n,i){const a=el('span',null,'av'),k=i%6;a.setAttribute('aria-hidden','true');a.innerHTML='<svg viewBox="0 0 60 60"><g fill="'+colors[k]+'">'+shapes[k]+'</g><g fill="#fff"><circle cx="21" cy="29" r="7"/><circle cx="39" cy="29" r="7"/></g><g fill="#141318"><circle cx="22" cy="29" r="5"/><circle cx="38" cy="29" r="5"/></g><path d="M26 39q4 4 8 0" fill="none" stroke="#141318" stroke-width="2.2" stroke-linecap="round"/></svg>';return a}
+function hero(){const d=el('div',null,'hero');for(let i=0;i<6;i++)d.append(avatar('',i));return d}
 function home(){
  screen('Compteur de points',
+  el('p','Choisissez un jeu, ajoutez les joueurs, c’est parti.','soft'),hero(),
   ...(S.cur?[el('button','Reprendre : '+S.cur.game,'wide go',play)]:[]),
   el('button','Nouvelle partie','wide'+(S.cur?'':' go'),()=>{if(S.cur)finish();draft={game:'',players:[],low:false};stepGame()}),
   el('button','Historique ('+S.games.length+')','wide',history),
@@ -64,11 +76,10 @@ function stepGame(){
  const pick=n=>{draft.game=n;const last=S.games.find(g=>g.game===n);if(last)draft.low=last.low;stepPlayers()};
  screen('Quel jeu ?',field('Nom du jeu',pick),chips(uniq(S.games.map(g=>g.game)),pick),el('button','Retour','wide',home))
 }
-const avatar=(n,i)=>{const a=el('span',n[0].toUpperCase(),'av');a.style.setProperty('--c',colors[i%6]);return a};
 function stepPlayers(more){
  const n=draft.players.length;
  const add=v=>{if(!draft.players.includes(v))draft.players.push(v);stepPlayers()};
- const list=draft.players.map((p,i)=>{const r=el('div',null,'who'),t=el('div',null,'name');t.append(avatar(p,i),el('span',p));r.append(t,el('button','✕','pm',()=>{draft.players.splice(i,1);stepPlayers()}));return r});
+ const list=draft.players.map((p,i)=>{const r=el('div',null,'who'),t=el('div',null,'name');r.style.setProperty('--c',colors[i%6]);t.append(avatar(p,i),el('span',p));r.append(t,el('button','✕','pm',()=>{draft.players.splice(i,1);stepPlayers()}));return r});
  const back=el('button','Retour','wide',more?()=>stepPlayers():stepGame);
  if(!n||more){
   const known=uniq(S.games.flatMap(g=>g.players.map(p=>p.name))).filter(v=>!draft.players.includes(v));
@@ -82,7 +93,7 @@ function stepPlayers(more){
 function play(){
  const g=S.cur;
  const bump=(p,v)=>{undo.push([g.players.indexOf(p),p.score]);p.score+=v;save();play()};
- const tiles=g.players.map((p,i)=>{const t=el('div',null,'tile'),name=el('button',null,'name',()=>edit(p));name.append(avatar(p.name,i),el('span',p.name));
+ const tiles=g.players.map((p,i)=>{const t=el('div',null,'tile'),name=el('button',null,'name',()=>edit(p));t.style.setProperty('--c',colors[i%6]);name.append(avatar(p.name,i),el('span',p.name));
   const m=el('button','−','pm',()=>bump(p,-1)),pl=el('button','+','pm',()=>bump(p,1));m.setAttribute('aria-label','Retirer 1 à '+p.name);pl.setAttribute('aria-label','Ajouter 1 à '+p.name);
   t.append(name,m,el('button',p.score,'score',()=>edit(p)),pl);return t});
  const back=el('button','Annuler','',()=>{const u=undo.pop();g.players[u[0]].score=u[1];save();play()});back.disabled=!undo.length;
@@ -110,7 +121,6 @@ function history(){
  screen('Historique',...(cards.length?cards:[el('p','Aucune partie terminée pour le moment.','soft')]),el('button','Retour à l’accueil','wide go',home))
 }
 home();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
